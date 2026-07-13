@@ -73,7 +73,7 @@ const styles = `
     --red: #C4453A; --red-bg: #FBEAE8;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
     background: var(--cream); color: var(--ink);
-    min-height: 100%; display: flex;
+    min-height:100%; display: flex;
   }
   .idn-sidebar { width: 240px; flex-shrink: 0; background: var(--card); border-right: 1px solid var(--line); 
     display: flex; flex-direction: column; padding: 22px 16px; }
