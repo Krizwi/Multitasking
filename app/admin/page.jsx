@@ -1,0 +1,578 @@
+"use client";
+
+import React, { useState, useMemo } from "react";
+import {
+  LayoutDashboard, Users, Target, Receipt, Wallet, Package, Settings,
+  TrendingUp, Phone, CheckCircle2, XCircle, Search, ChevronRight,
+  ArrowUpRight, Star, Bell, LogOut, Filter, Pencil, Save, X, UserPlus,
+  Clock, ShieldCheck
+} from "lucide-react";
+
+/* ---------------------------------------------------------
+   MOCK DATA — reemplazar por consultas a Supabase más adelante
+--------------------------------------------------------- */
+
+const seedUsers = [
+  { id: "u1", nombre: "Kristian Jiménez", email: "editorkristian@gmail.com", rol: "vendedor", ventas: 6, comision: 1240, activo: true, codigo: "kristian8766" },
+  { id: "u2", nombre: "Marisol Peña", email: "marisol.p@mail.com", rol: "vendedor", ventas: 4, comision: 860, activo: true, codigo: "marisol412" },
+  { id: "u3", nombre: "Diego Ferrer", email: "diego.ferrer@mail.com", rol: "vendedor", ventas: 1, comision: 150, activo: true, codigo: "diego091" },
+  { id: "u4", nombre: "Ana Ríos", email: "ana.rios@mail.com", rol: "prospectador", ventas: 0, comision: 340, activo: true, codigo: "anarios55" },
+  { id: "u5", nombre: "Luis Cabrera", email: "luis.cabrera@mail.com", rol: "prospectador", ventas: 0, comision: 180, activo: false, codigo: "luisc77" },
+];
+
+const seedProspects = [
+  { id: "p1", negocio: "Clínica Ismar Dental", sector: "Odontología", ciudad: "Barcelona", prospectadoPor: "Ana Ríos", reclamadoPor: "Kristian Jiménez", estado: "vendido", score: 88 },
+  { id: "p2", negocio: "MASIO Arquitectura", sector: "Construcción", ciudad: "Madrid", prospectadoPor: "Ana Ríos", reclamadoPor: "Marisol Peña", estado: "en_proceso", score: 82 },
+  { id: "p3", negocio: "Perfil Sport Gym", sector: "Gimnasio", ciudad: "Madrid", prospectadoPor: "Luis Cabrera", reclamadoPor: null, estado: "disponible", score: 70 },
+  { id: "p4", negocio: "Inmoalsur", sector: "Inmobiliaria", ciudad: "Sevilla", prospectadoPor: "Ana Ríos", reclamadoPor: "Kristian Jiménez", estado: "vendido", score: 68 },
+  { id: "p5", negocio: "Old's Havana Cuban Bar", sector: "Restaurante", ciudad: "Miami", prospectadoPor: "Luis Cabrera", reclamadoPor: null, estado: "disponible", score: 10 },
+];
+
+const seedSales = [
+  { id: "s1", negocio: "Clínica Ismar Dental", vendedor: "Kristian Jiménez", servicio: "Página Web Profesional", monto: 599, fecha: "2026-06-14", estado: "cobrado" },
+  { id: "s2", negocio: "Inmoalsur", vendedor: "Kristian Jiménez", servicio: "Tienda Online", monto: 999, fecha: "2026-06-28", estado: "cobrado" },
+  { id: "s3", negocio: "Pamares Grupo de Servicios", vendedor: "Marisol Peña", servicio: "Página Web Profesional", monto: 599, fecha: "2026-07-02", estado: "pendiente" },
+  { id: "s4", negocio: "Aptitude Training Academy", vendedor: "Diego Ferrer", servicio: "Tarjeta de Presentación NFC", monto: 150, fecha: "2026-07-09", estado: "cobrado" },
+];
+
+const seedCommissions = [
+  { id: "c1", origen: "Clínica Ismar Dental", persona: "Kristian Jiménez", tipo: "cierre", monto: 150, estado: "pendiente" },
+  { id: "c2", origen: "Clínica Ismar Dental", persona: "Ana Ríos", tipo: "prospección", monto: 20, estado: "pendiente" },
+  { id: "c3", origen: "Inmoalsur", persona: "Kristian Jiménez", tipo: "cierre", monto: 150, estado: "aprobada" },
+  { id: "c4", origen: "Inmoalsur", persona: "Ana Ríos", tipo: "prospección", monto: 20, estado: "aprobada" },
+  { id: "c5", origen: "Pamares Grupo de Servicios", persona: "Marisol Peña", tipo: "cierre", monto: 60, estado: "pendiente" },
+];
+
+const seedServices = [
+  { id: "sv1", nombre: "Tarjeta de Presentación NFC", precio: 30, activo: true },
+  { id: "sv2", nombre: "Página Web Profesional", precio: 599, activo: true },
+  { id: "sv3", nombre: "Tienda Online (E-commerce)", precio: 999, activo: true },
+  { id: "sv4", nombre: "Chatbot con IA", precio: 250, activo: true },
+  { id: "sv5", nombre: "Automatización con IA", precio: 400, activo: false },
+];
+
+const seedTiers = [
+  { id: "t1", rango: "$500 – $999", tarifa: 10, bono: 0 },
+  { id: "t2", rango: "$1.000 – $1.999", tarifa: 10, bono: 50 },
+  { id: "t3", rango: "$2.000 – $4.999", tarifa: 12, bono: 0 },
+  { id: "t4", rango: "$5.000 +", tarifa: 15, bono: 0 },
+];
+
+/* ---------------------------------------------------------
+   ESTILOS BASE — mismos tokens de marca que el panel de vendedor
+--------------------------------------------------------- */
+
+const styles = `
+  .idn-root { 
+    --cream: #F6F3EA; --card: #FFFFFF; --line: #E7E1D2;
+    --navy: #16213E; --navy2: #1F2D50;
+    --gold: #C9972E; --gold-dark: #A87B1F; --gold-light: #F3E3BC;
+    --ink: #1B1B26; --ink-soft: #6B6B7A;
+    --green: #2E9E5B; --green-bg: #E8F6EC;
+    --amber: #C9972E; --amber-bg: #FBF1DC;
+    --red: #C4453A; --red-bg: #FBEAE8;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--cream); color: var(--ink);
+    min-height: 100%; display: flex;
+  }
+  .idn-sidebar { width: 240px; flex-shrink: 0; background: var(--card); border-right: 1px solid var(--line); 
+    display: flex; flex-direction: column; padding: 22px 16px; }
+  .idn-logo { display: flex; align-items: center; gap: 10px; padding: 4px 8px 20px 8px; }
+  .idn-logo-mark { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--navy), var(--navy2));
+    display: flex; align-items: center; justify-content: center; color: var(--gold-light); font-weight: 800; font-size: 13px; }
+  .idn-logo-text { font-size: 10.5px; letter-spacing: 0.14em; color: var(--ink-soft); font-weight: 700; text-transform: uppercase; }
+  .idn-nav { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
+  .idn-nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+    font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; border: 1px solid transparent; background: none; text-align: left; }
+  .idn-nav-item:hover { background: #FAF7EE; }
+  .idn-nav-item.active { background: var(--gold); color: #fff; }
+  .idn-nav-item.active svg { color: #fff; }
+  .idn-nav-item svg { color: var(--ink-soft); flex-shrink: 0; }
+  .idn-sidebar-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+  .idn-admin-badge { display: flex; align-items: center; gap: 9px; padding: 8px; margin-bottom: 8px; }
+  .idn-admin-avatar { width: 32px; height: 32px; border-radius: 8px; background: var(--navy); color: var(--gold-light);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .idn-main { flex: 1; padding: 28px 34px; overflow-x: hidden; }
+  .idn-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-dark); margin-bottom: 4px; }
+  .idn-h1 { font-size: 26px; font-weight: 800; margin: 0 0 22px 0; letter-spacing: -0.01em; }
+  .idn-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .idn-kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .idn-kpi-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); 
+    display: flex; align-items: center; justify-content: space-between; }
+  .idn-kpi-value { font-size: 26px; font-weight: 800; margin-top: 6px; }
+  .idn-kpi-value.dark { color: var(--navy); }
+  .idn-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+  .idn-card-title { font-size: 15.5px; font-weight: 700; margin: 0 0 14px 0; }
+  .idn-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .idn-table th { text-align: left; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; 
+    color: var(--ink-soft); padding: 0 10px 10px 10px; border-bottom: 1px solid var(--line); }
+  .idn-table td { padding: 12px 10px; border-bottom: 1px solid #F1EEE4; vertical-align: middle; }
+  .idn-table tr:last-child td { border-bottom: none; }
+  .idn-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+  .idn-pill.green { background: var(--green-bg); color: var(--green); }
+  .idn-pill.amber { background: var(--amber-bg); color: var(--amber); }
+  .idn-pill.red { background: var(--red-bg); color: var(--red); }
+  .idn-pill.navy { background: #EBEFF7; color: var(--navy); }
+  .idn-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 9px; font-size: 12.5px; 
+    font-weight: 700; border: none; cursor: pointer; }
+  .idn-btn.gold { background: var(--gold); color: #fff; }
+  .idn-btn.gold:hover { background: var(--gold-dark); }
+  .idn-btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+  .idn-btn.ghost:hover { background: #FAF7EE; }
+  .idn-btn.green { background: var(--green); color: #fff; }
+  .idn-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .idn-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+  .idn-tab { padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--line);
+    background: #fff; color: var(--ink-soft); cursor: pointer; }
+  .idn-tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .idn-search { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 12px; font-size: 13px; flex: 1; max-width: 320px; }
+  .idn-search input { border: none; outline: none; font-size: 13px; width: 100%; background: transparent; }
+  .idn-toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .idn-toggle { width: 38px; height: 22px; border-radius: 999px; border: none; cursor: pointer; position: relative; transition: background 0.15s; }
+  .idn-toggle.on { background: var(--green); }
+  .idn-toggle.off { background: #DADAD8; }
+  .idn-toggle-dot { position: absolute; top: 2px; width: 18px; height: 18px; border-radius: 999px; background: #fff; transition: left 0.15s; }
+  .idn-toggle.on .idn-toggle-dot { left: 18px; }
+  .idn-toggle.off .idn-toggle-dot { left: 2px; }
+  .idn-name-cell { font-weight: 700; }
+  .idn-sub { color: var(--ink-soft); font-size: 12px; }
+  .idn-empty { text-align: center; padding: 30px; color: var(--ink-soft); font-size: 13px; }
+  .idn-input { border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 13px; width: 90px; }
+  .idn-row-flex { display: flex; align-items: center; gap: 8px; }
+`;
+
+/* ---------------------------------------------------------
+   COMPONENTES DE APOYO
+--------------------------------------------------------- */
+
+function EstadoPill({ estado }) {
+  const map = {
+    disponible: { cls: "navy", label: "Disponible" },
+    en_proceso: { cls: "amber", label: "En proceso" },
+    vendido: { cls: "green", label: "Vendido" },
+    cobrado: { cls: "green", label: "Cobrado" },
+    pendiente: { cls: "amber", label: "Pendiente" },
+    aprobada: { cls: "green", label: "Aprobada" },
+    pagada: { cls: "navy", label: "Pagada" },
+  };
+  const m = map[estado] || { cls: "navy", label: estado };
+  return <span className={`idn-pill ${m.cls}`}>{m.label}</span>;
+}
+
+function Kpi({ label, value, icon: Icon, dark }) {
+  return (
+    <div className="idn-kpi">
+      <div className="idn-kpi-label">{label}<Icon size={14} /></div>
+      <div className={`idn-kpi-value ${dark ? "dark" : ""}`}>{value}</div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------
+   VISTAS
+--------------------------------------------------------- */
+
+function VistaDashboard({ users, sales, prospects, commissions }) {
+  const ventasTotal = sales.reduce((a, s) => a + s.monto, 0);
+  const comisionPendiente = commissions.filter(c => c.estado === "pendiente").reduce((a, c) => a + c.monto, 0);
+  const vendedoresActivos = users.filter(u => u.rol === "vendedor" && u.activo).length;
+  const prospectadoresActivos = users.filter(u => u.rol === "prospectador" && u.activo).length;
+  const disponibles = prospects.filter(p => p.estado === "disponible").length;
+  const conversion = Math.round((prospects.filter(p => p.estado === "vendido").length / prospects.length) * 100);
+
+  const topVendedores = [...users].filter(u => u.rol === "vendedor").sort((a, b) => b.comision - a.comision);
+
+  return (
+    <>
+      <div className="idn-eyebrow">Panel de administración</div>
+      <h1 className="idn-h1">Resumen general</h1>
+
+      <div className="idn-kpi-grid">
+        <Kpi label="Ventas totales" value={`$${ventasTotal.toLocaleString()}`} icon={TrendingUp} dark />
+        <Kpi label="Comisión pendiente" value={`$${comisionPendiente}`} icon={Wallet} />
+        <Kpi label="Vendedores activos" value={vendedoresActivos} icon={Users} />
+        <Kpi label="Prospectadores activos" value={prospectadoresActivos} icon={Target} />
+        <Kpi label="Prospectos disponibles" value={disponibles} icon={Package} />
+        <Kpi label="Conversión" value={`${conversion}%`} icon={ArrowUpRight} />
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 18 }}>
+        <div className="idn-card">
+          <h3 className="idn-card-title">Ventas recientes</h3>
+          <table className="idn-table">
+            <thead>
+              <tr><th>Negocio</th><th>Vendedor</th><th>Servicio</th><th>Monto</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+              {sales.map(s => (
+                <tr key={s.id}>
+                  <td className="idn-name-cell">{s.negocio}</td>
+                  <td>{s.vendedor}</td>
+                  <td className="idn-sub">{s.servicio}</td>
+                  <td>${s.monto}</td>
+                  <td><EstadoPill estado={s.estado} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="idn-card">
+          <h3 className="idn-card-title">Top vendedores</h3>
+          {topVendedores.map((v, i) => (
+            <div key={v.id} className="idn-row-flex" style={{ justifyContent: "space-between", padding: "9px 0", borderBottom: i < topVendedores.length - 1 ? "1px solid #F1EEE4" : "none" }}>
+              <div className="idn-row-flex">
+                <div style={{ width: 24, height: 24, borderRadius: 7, background: i === 0 ? "var(--gold)" : "#EFEBDD", color: i === 0 ? "#fff" : "var(--ink-soft)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 800 }}>{i + 1}</div>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: 13 }}>{v.nombre}</div>
+                  <div className="idn-sub">{v.ventas} ventas</div>
+                </div>
+              </div>
+              <div style={{ fontWeight: 800, color: "var(--gold-dark)" }}>${v.comision}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function VistaUsuarios({ users, setUsers }) {
+  const [tab, setTab] = useState("todos");
+  const [q, setQ] = useState("");
+
+  const filtered = useMemo(() => {
+    return users.filter(u => {
+      if (tab !== "todos" && u.rol !== tab) return false;
+      if (q && !u.nombre.toLowerCase().includes(q.toLowerCase()) && !u.email.toLowerCase().includes(q.toLowerCase())) return false;
+      return true;
+    });
+  }, [users, tab, q]);
+
+  const toggleActivo = (id) => {
+    setUsers(users.map(u => u.id === id ? { ...u, activo: !u.activo } : u));
+  };
+
+  return (
+    <>
+      <div className="idn-eyebrow">Control de acceso</div>
+      <h1 className="idn-h1">Usuarios</h1>
+
+      <div className="idn-toprow">
+        <div className="idn-tabs">
+          <button className={`idn-tab ${tab === "todos" ? "active" : ""}`} onClick={() => setTab("todos")}>Todos ({users.length})</button>
+          <button className={`idn-tab ${tab === "vendedor" ? "active" : ""}`} onClick={() => setTab("vendedor")}>Vendedores ({users.filter(u => u.rol === "vendedor").length})</button>
+          <button className={`idn-tab ${tab === "prospectador" ? "active" : ""}`} onClick={() => setTab("prospectador")}>Prospectadores ({users.filter(u => u.rol === "prospectador").length})</button>
+        </div>
+        <div className="idn-row-flex">
+          <div className="idn-search"><Search size={14} color="#9C9C9C" /><input placeholder="Buscar nombre o email…" value={q} onChange={e => setQ(e.target.value)} /></div>
+          <button className="idn-btn gold"><UserPlus size={14} />Invitar usuario</button>
+        </div>
+      </div>
+
+      <div className="idn-card">
+        <table className="idn-table">
+          <thead>
+            <tr><th>Nombre</th><th>Rol</th><th>Ventas</th><th>Comisión generada</th><th>Código</th><th>Estado</th><th></th></tr>
+          </thead>
+          <tbody>
+            {filtered.length === 0 && <tr><td colSpan={7} className="idn-empty">No hay usuarios que coincidan con la búsqueda.</td></tr>}
+            {filtered.map(u => (
+              <tr key={u.id}>
+                <td>
+                  <div className="idn-name-cell">{u.nombre}</div>
+                  <div className="idn-sub">{u.email}</div>
+                </td>
+                <td><span className={`idn-pill ${u.rol === "vendedor" ? "navy" : "amber"}`}>{u.rol === "vendedor" ? "Vendedor" : "Prospectador"}</span></td>
+                <td>{u.ventas}</td>
+                <td style={{ fontWeight: 700 }}>${u.comision}</td>
+                <td className="idn-sub">{u.codigo}</td>
+                <td>
+                  <button className={`idn-toggle ${u.activo ? "on" : "off"}`} onClick={() => toggleActivo(u.id)}>
+                    <span className="idn-toggle-dot" />
+                  </button>
+                </td>
+                <td><ChevronRight size={16} color="#9C9C9C" /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function VistaProspectos({ prospects, setProspects }) {
+  const [tab, setTab] = useState("todos");
+  const counts = {
+    todos: prospects.length,
+    disponible: prospects.filter(p => p.estado === "disponible").length,
+    en_proceso: prospects.filter(p => p.estado === "en_proceso").length,
+    vendido: prospects.filter(p => p.estado === "vendido").length,
+  };
+  const filtered = tab === "todos" ? prospects : prospects.filter(p => p.estado === tab);
+
+  return (
+    <>
+      <div className="idn-eyebrow">Lista maestra</div>
+      <h1 className="idn-h1">Prospectos</h1>
+
+      <div className="idn-tabs">
+        <button className={`idn-tab ${tab === "todos" ? "active" : ""}`} onClick={() => setTab("todos")}>Todos ({counts.todos})</button>
+        <button className={`idn-tab ${tab === "disponible" ? "active" : ""}`} onClick={() => setTab("disponible")}>Disponibles ({counts.disponible})</button>
+        <button className={`idn-tab ${tab === "en_proceso" ? "active" : ""}`} onClick={() => setTab("en_proceso")}>En proceso ({counts.en_proceso})</button>
+        <button className={`idn-tab ${tab === "vendido" ? "active" : ""}`} onClick={() => setTab("vendido")}>Vendidos ({counts.vendido})</button>
+      </div>
+
+      <div className="idn-card">
+        <table className="idn-table">
+          <thead>
+            <tr><th>Negocio</th><th>Sector / Ciudad</th><th>Prospectado por</th><th>Reclamado por</th><th>Score</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            {filtered.map(p => (
+              <tr key={p.id}>
+                <td className="idn-name-cell">{p.negocio}</td>
+                <td className="idn-sub">{p.sector} · {p.ciudad}</td>
+                <td>{p.prospectadoPor}</td>
+                <td>{p.reclamadoPor || <span className="idn-sub">— sin reclamar</span>}</td>
+                <td><span className="idn-row-flex"><Star size={13} color="var(--gold)" fill="var(--gold)" />{p.score}</span></td>
+                <td><EstadoPill estado={p.estado} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function VistaVentas({ sales }) {
+  return (
+    <>
+      <div className="idn-eyebrow">Registro global</div>
+      <h1 className="idn-h1">Ventas</h1>
+      <div className="idn-card">
+        <table className="idn-table">
+          <thead>
+            <tr><th>Negocio</th><th>Vendedor</th><th>Servicio</th><th>Fecha</th><th>Monto</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            {sales.map(s => (
+              <tr key={s.id}>
+                <td className="idn-name-cell">{s.negocio}</td>
+                <td>{s.vendedor}</td>
+                <td className="idn-sub">{s.servicio}</td>
+                <td className="idn-sub">{s.fecha}</td>
+                <td style={{ fontWeight: 700 }}>${s.monto}</td>
+                <td><EstadoPill estado={s.estado} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function VistaComisiones({ commissions, setCommissions }) {
+  const aprobar = (id) => setCommissions(commissions.map(c => c.id === id ? { ...c, estado: "aprobada" } : c));
+  const pagar = (id) => setCommissions(commissions.map(c => c.id === id ? { ...c, estado: "pagada" } : c));
+
+  const pendientes = commissions.filter(c => c.estado === "pendiente").reduce((a, c) => a + c.monto, 0);
+  const aprobadas = commissions.filter(c => c.estado === "aprobada").reduce((a, c) => a + c.monto, 0);
+
+  return (
+    <>
+      <div className="idn-eyebrow">Pagos a vendedores y prospectadores</div>
+      <h1 className="idn-h1">Comisiones</h1>
+
+      <div className="idn-kpi-grid" style={{ marginBottom: 18 }}>
+        <Kpi label="Por aprobar" value={`$${pendientes}`} icon={Clock} />
+        <Kpi label="Listas para pagar" value={`$${aprobadas}`} icon={ShieldCheck} />
+      </div>
+
+      <div className="idn-card">
+        <table className="idn-table">
+          <thead>
+            <tr><th>Origen</th><th>Persona</th><th>Tipo</th><th>Monto</th><th>Estado</th><th></th></tr>
+          </thead>
+          <tbody>
+            {commissions.map(c => (
+              <tr key={c.id}>
+                <td className="idn-name-cell">{c.origen}</td>
+                <td>{c.persona}</td>
+                <td><span className={`idn-pill ${c.tipo === "cierre" ? "navy" : "amber"}`}>{c.tipo === "cierre" ? "Cierre" : "Prospección"}</span></td>
+                <td style={{ fontWeight: 700 }}>${c.monto}</td>
+                <td><EstadoPill estado={c.estado} /></td>
+                <td>
+                  {c.estado === "pendiente" && <button className="idn-btn ghost" onClick={() => aprobar(c.id)}><CheckCircle2 size={13} />Aprobar</button>}
+                  {c.estado === "aprobada" && <button className="idn-btn green" onClick={() => pagar(c.id)}><Wallet size={13} />Marcar pagada</button>}
+                  {c.estado === "pagada" && <span className="idn-sub">Listo</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function VistaServicios({ services, setServices }) {
+  const [editId, setEditId] = useState(null);
+  const [draft, setDraft] = useState(0);
+
+  const startEdit = (s) => { setEditId(s.id); setDraft(s.precio); };
+  const save = (id) => { setServices(services.map(s => s.id === id ? { ...s, precio: draft } : s)); setEditId(null); };
+  const toggleActivo = (id) => setServices(services.map(s => s.id === id ? { ...s, activo: !s.activo } : s));
+
+  return (
+    <>
+      <div className="idn-eyebrow">Catálogo</div>
+      <h1 className="idn-h1">Servicios</h1>
+      <div className="idn-card">
+        <table className="idn-table">
+          <thead>
+            <tr><th>Servicio</th><th>Precio desde</th><th>Visible en catálogo</th><th></th></tr>
+          </thead>
+          <tbody>
+            {services.map(s => (
+              <tr key={s.id}>
+                <td className="idn-name-cell">{s.nombre}</td>
+                <td>
+                  {editId === s.id ? (
+                    <div className="idn-row-flex">
+                      <input className="idn-input" type="number" value={draft} onChange={e => setDraft(Number(e.target.value))} />
+                      <button className="idn-btn gold" onClick={() => save(s.id)}><Save size={12} /></button>
+                      <button className="idn-btn ghost" onClick={() => setEditId(null)}><X size={12} /></button>
+                    </div>
+                  ) : (
+                    <span style={{ fontWeight: 700 }}>${s.precio} USD</span>
+                  )}
+                </td>
+                <td>
+                  <button className={`idn-toggle ${s.activo ? "on" : "off"}`} onClick={() => toggleActivo(s.id)}><span className="idn-toggle-dot" /></button>
+                </td>
+                <td>
+                  {editId !== s.id && <button className="idn-btn ghost" onClick={() => startEdit(s)}><Pencil size={12} />Editar precio</button>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function VistaConfig({ tiers }) {
+  return (
+    <>
+      <div className="idn-eyebrow">Reglas del negocio</div>
+      <h1 className="idn-h1">Configuración de comisiones</h1>
+
+      <div className="idn-card">
+        <h3 className="idn-card-title">Tiers de cierre (vendedores)</h3>
+        <table className="idn-table">
+          <thead><tr><th>Rango de venta</th><th>Tarifa</th><th>Bono fijo</th></tr></thead>
+          <tbody>
+            {tiers.map(t => (
+              <tr key={t.id}>
+                <td className="idn-name-cell">{t.rango}</td>
+                <td>{t.tarifa}%</td>
+                <td>{t.bono ? `+$${t.bono}` : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="idn-card">
+        <h3 className="idn-card-title">Comisión de prospección</h3>
+        <p className="idn-sub" style={{ marginBottom: 12, lineHeight: 1.6 }}>
+          Monto fijo que gana quien sube un prospecto, pagado solo cuando ese prospecto se convierte en venta.
+          Un monto fijo (no un %) mantiene el incentivo en volumen y calidad de leads, sin que el prospectador negocie el precio.
+        </p>
+        <div className="idn-row-flex">
+          <span className="idn-sub">Monto por prospecto convertido</span>
+          <input className="idn-input" defaultValue={20} style={{ width: 70 }} />
+          <button className="idn-btn gold"><Save size={12} />Guardar</button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ---------------------------------------------------------
+   APP
+--------------------------------------------------------- */
+
+const NAV = [
+  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "usuarios", label: "Usuarios", icon: Users },
+  { id: "prospectos", label: "Prospectos", icon: Target },
+  { id: "ventas", label: "Ventas", icon: Receipt },
+  { id: "comisiones", label: "Comisiones", icon: Wallet },
+  { id: "servicios", label: "Servicios", icon: Package },
+  { id: "config", label: "Configuración", icon: Settings },
+];
+
+export default function AdminPanel() {
+  const [view, setView] = useState("dashboard");
+  const [users, setUsers] = useState(seedUsers);
+  const [prospects, setProspects] = useState(seedProspects);
+  const [sales] = useState(seedSales);
+  const [commissions, setCommissions] = useState(seedCommissions);
+  const [services, setServices] = useState(seedServices);
+  const [tiers] = useState(seedTiers);
+
+  return (
+    <div className="idn-root">
+      <style>{styles}</style>
+
+      <aside className="idn-sidebar">
+        <div className="idn-logo">
+          <div className="idn-logo-mark">IDN</div>
+          <div className="idn-logo-text">Panel Admin</div>
+        </div>
+        <nav className="idn-nav">
+          {NAV.map(item => (
+            <button
+              key={item.id}
+              className={`idn-nav-item ${view === item.id ? "active" : ""}`}
+              onClick={() => setView(item.id)}
+            >
+              <item.icon size={16} />
+              {item.label}
+            </button>
+          ))}
+        </nav>
+        <div className="idn-sidebar-foot">
+          <div className="idn-admin-badge">
+            <div className="idn-admin-avatar">AD</div>
+            <div>
+              <div style={{ fontSize: 12.5, fontWeight: 700 }}>Admin</div>
+              <div className="idn-sub">admin@impulsodigitalnova1.com</div>
+            </div>
+          </div>
+          <button className="idn-nav-item" style={{ color: "#C4453A" }}>
+            <LogOut size={16} color="#C4453A" />
+            Cerrar sesión
+          </button>
+        </div>
+      </aside>
+
+      <main className="idn-main">
+        {view === "dashboard" && <VistaDashboard users={users} sales={sales} prospects={prospects} commissions={commissions} />}
+        {view === "usuarios" && <VistaUsuarios users={users} setUsers={setUsers} />}
+        {view === "prospectos" && <VistaProspectos prospects={prospects} setProspects={setProspects} />}
+        {view === "ventas" && <VistaVentas sales={sales} />}
+        {view === "comisiones" && <VistaComisiones commissions={commissions} setCommissions={setCommissions} />}
+        {view === "servicios" && <VistaServicios services={services} setServices={setServices} />}
+        {view === "config" && <VistaConfig tiers={tiers} />}
+      </main>
+    </div>
+  );
+}
