@@ -118,7 +118,7 @@ function VistaDashboard({ prospects, sales, commissions }) {
         <h3 className="v-card-title">Tu link de referido</h3>
         <div className="v-link-box">
           <Link2 size={15} color="var(--gold-dark)" />
-          https://impulsodigitalnova1.com/?ref=kristian8766
+          https://multitasking.com/?ref=kristian
           <button className="v-btn ghost" style={{ marginLeft: "auto" }}><Copy size={12} />Copiar</button>
         </div>
       </div>
