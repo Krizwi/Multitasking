@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useMemo } from "react";
 import {
   LayoutDashboard, Target, Receipt, Wallet, Link2, TrendingUp,
@@ -28,26 +30,39 @@ const styles = `
     --gold:#2DE1FC; --gold-dark:#00B8CC; --gold-light:rgba(45,225,252,0.16); --ink:#E7ECF3; --ink-soft:#8B93A7;
     --green:#2EE6A8; --green-bg:rgba(46,230,168,0.14); --amber:#FF7A45; --amber-bg:rgba(255,122,69,0.14);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-    background:var(--cream); color:var(--ink); min-height:100vh; display:flex; }
-  .v-sidebar { width:230px; flex-shrink:0; background:var(--card); border-right:1px solid var(--line); display:flex; flex-direction:column; padding:22px 16px; }
-  .v-logo { display:flex; align-items:center; gap:10px; padding:4px 8px 20px 8px; }
-  .v-logo-mark { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,var(--navy),var(--navy2)); display:flex; align-items:center; justify-content:center; color:#06121A; font-weight:800; font-size:13px; }
-  .v-logo-text { font-size:10.5px; letter-spacing:0.14em; color:var(--ink-soft); font-weight:700; text-transform:uppercase; }
-  .v-nav { display:flex; flex-direction:column; gap:3px; }
-  .v-nav-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; font-size:13.5px; font-weight:600; cursor:pointer; border:none; background:none; text-align:left; color:var(--ink); }
-  .v-nav-item:hover { background:rgba(255,255,255,0.05); }
-  .v-nav-item.active { background:var(--gold); color:#06121A; box-shadow:0 0 14px rgba(45,225,252,0.35); }
-  .v-nav-item.active svg { color:#06121A; }
-  .v-nav-item svg { color:var(--ink-soft); }
-  .v-main { flex:1; padding:28px 34px; }
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(45,225,252,0.10), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(255,46,154,0.08), transparent 55%),
+      var(--cream);
+    color:var(--ink); min-height:100vh; display:flex; flex-direction:column; }
+  .v-topbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
+    gap:20px; padding:14px 28px; background:rgba(18,21,28,0.75); backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+  .v-brand { display:flex; align-items:center; gap:10px; }
+  .v-brand-mark { width:38px; height:38px; border-radius:14px; background:linear-gradient(135deg,var(--navy),var(--navy2));
+    display:flex; align-items:center; justify-content:center; color:#06121A; font-weight:900; font-size:15px;
+    box-shadow:0 0 18px rgba(45,225,252,0.35); }
+  .v-brand-word { font-size:19px; font-weight:900; letter-spacing:-0.02em; }
+  .v-brand-word .accent { background:linear-gradient(90deg,var(--navy),var(--navy2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .v-brand-tag { font-size:10px; letter-spacing:0.16em; color:var(--ink-soft); font-weight:700; text-transform:uppercase; margin-top:-2px; }
+  .v-pillnav { display:flex; align-items:center; gap:4px; background:rgba(255,255,255,0.03); border:1px solid var(--line);
+    border-radius:999px; padding:4px; flex-wrap:wrap; }
+  .v-pillnav-item { display:flex; align-items:center; gap:6px; padding:8px 14px; border-radius:999px; border:none;
+    background:none; color:var(--ink-soft); font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .v-pillnav-item:hover { color:var(--ink); }
+  .v-pillnav-item.active { background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#06121A; box-shadow:0 0 16px rgba(45,225,252,0.35); }
+  .v-logout-btn { display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:12px;
+    border:1px solid var(--line); background:rgba(255,77,109,0.08); cursor:pointer; }
+  .v-main { flex:1; padding:30px 34px 48px 34px; max-width:1400px; width:100%; margin:0 auto; box-sizing:border-box; }
   .v-eyebrow { font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold-dark); margin-bottom:4px; }
-  .v-h1 { font-size:26px; font-weight:800; margin:0 0 6px 0; }
+  .v-h1 { font-size:30px; font-weight:900; margin:0 0 6px 0; letter-spacing:-0.02em; }
   .v-sub-line { color:var(--ink-soft); font-size:13.5px; margin-bottom:20px; }
-  .v-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:22px; }
-  .v-kpi { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+  .v-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:24px; }
+  .v-kpi { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:20px 22px;
+    box-shadow:0 14px 34px rgba(0,0,0,0.45); position:relative; overflow:hidden; }
+  .v-kpi::before { content:""; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--navy),var(--navy2)); opacity:0.8; }
   .v-kpi-label { font-size:10.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-soft); display:flex; justify-content:space-between; }
-  .v-kpi-value { font-size:26px; font-weight:800; margin-top:6px; }
-  .v-card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; margin-bottom:18px; }
+  .v-kpi-value { font-size:28px; font-weight:900; margin-top:8px; }
+  .v-card { background:var(--card); border:1px solid var(--line); border-radius:26px; padding:22px; margin-bottom:20px; box-shadow:0 14px 34px rgba(0,0,0,0.45); }
   .v-card-title { font-size:15.5px; font-weight:700; margin:0 0 14px 0; }
   .v-table { width:100%; border-collapse:collapse; font-size:13px; }
   .v-table th { text-align:left; font-size:10.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-soft); padding:0 10px 10px 10px; border-bottom:1px solid var(--line); }
@@ -56,20 +71,20 @@ const styles = `
   .v-pill { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700; }
   .v-pill.green { background:var(--green-bg); color:var(--green); }
   .v-pill.amber { background:var(--amber-bg); color:var(--amber); }
-  .v-pill.navy { background:#EBEFF7; color:var(--navy); }
-  .v-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:9px; font-size:12.5px; font-weight:700; border:none; cursor:pointer; }
-  .v-btn.gold { background:var(--gold); color:#06121A; box-shadow:0 0 10px rgba(45,225,252,0.25); }
-  .v-btn.gold:hover { background:var(--gold-dark); }
-  .v-btn.ghost { background:var(--card); border:1px solid var(--line); color:var(--ink); }
+  .v-pill.navy { background:rgba(0,229,255,0.14); color:var(--navy); }
+  .v-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 15px; border-radius:999px; font-size:12.5px; font-weight:700; border:none; cursor:pointer; }
+  .v-btn.gold { background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#06121A; box-shadow:0 0 12px rgba(45,225,252,0.3); }
+  .v-btn.gold:hover { filter:brightness(1.08); }
+  .v-btn.ghost { background:rgba(255,255,255,0.04); border:1px solid var(--line); color:var(--ink); }
   .v-btn:disabled { opacity:0.45; cursor:not-allowed; }
-  .v-tabs { display:flex; gap:6px; margin-bottom:16px; }
-  .v-tab { padding:8px 14px; border-radius:999px; font-size:12.5px; font-weight:700; border:1px solid var(--line); background:#fff; color:var(--ink-soft); cursor:pointer; }
-  .v-tab.active { background:var(--navy); color:#06121A; border-color:var(--navy); }
-  .v-search { display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:13px; max-width:300px; margin-bottom:16px; }
-  .v-search input { border:none; outline:none; font-size:13px; width:100%; background:transparent; }
+  .v-tabs { display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; }
+  .v-tab { padding:8px 16px; border-radius:999px; font-size:12.5px; font-weight:700; border:1px solid var(--line); background:var(--card); color:var(--ink-soft); cursor:pointer; }
+  .v-tab.active { background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#06121A; border-color:transparent; }
+  .v-search { display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:9px 14px; font-size:13px; max-width:300px; margin-bottom:16px; }
+  .v-search input { border:none; outline:none; font-size:13px; width:100%; background:transparent; color:var(--ink); }
   .v-name { font-weight:700; }
   .v-subtext { color:var(--ink-soft); font-size:12px; }
-  .v-link-box { display:flex; gap:8px; background:#FAF7EE; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13px; align-items:center; }
+  .v-link-box { display:flex; gap:8px; background:rgba(255,255,255,0.03); border:1px solid var(--line); border-radius:16px; padding:12px 14px; font-size:13px; align-items:center; }
 `;
 
 function EstadoPill({ estado }) {
@@ -225,22 +240,23 @@ export default function VendedorPanel() {
   return (
     <div className="v-root">
       <style>{styles}</style>
-      <aside className="v-sidebar">
-        <div className="v-logo">
-          <div className="v-logo-mark">IDN</div>
-          <div className="v-logo-text">Panel Vendedor</div>
+      <header className="v-topbar">
+        <div className="v-brand">
+          <div className="v-brand-mark">MT</div>
+          <div>
+            <div className="v-brand-word">MULTI<span className="accent">TASKINGS</span></div>
+            <div className="v-brand-tag">Panel Vendedor</div>
+          </div>
         </div>
-        <nav className="v-nav">
+        <nav className="v-pillnav">
           {NAV.map(item => (
-            <button key={item.id} className={`v-nav-item ${view === item.id ? "active" : ""}`} onClick={() => setView(item.id)}>
-              <item.icon size={16} />{item.label}
+            <button key={item.id} className={`v-pillnav-item ${view === item.id ? "active" : ""}`} onClick={() => setView(item.id)}>
+              <item.icon size={14} />{item.label}
             </button>
           ))}
         </nav>
-        <div style={{ marginTop: "auto", paddingTop: 14, borderTop: "1px solid var(--line)" }}>
-          <button className="v-nav-item" style={{ color: "#C4453A" }}><LogOut size={16} color="#C4453A" />Cerrar sesión</button>
-        </div>
-      </aside>
+        <button className="v-logout-btn" title="Cerrar sesión"><LogOut size={15} color="#FF4D6D" /></button>
+      </header>
       <main className="v-main">
         {view === "dashboard" && <VistaDashboard prospects={prospects} sales={sales} commissions={commissions} />}
         {view === "prospectos" && <VistaProspectos prospects={prospects} setProspects={setProspects} />}

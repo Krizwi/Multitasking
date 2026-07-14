@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useMemo } from "react";
 import {
   LayoutDashboard, Users, Target, Receipt, Wallet, Package, Settings,
@@ -70,36 +72,50 @@ const styles = `
     --amber: #FF7A45; --amber-bg: rgba(255,122,69,0.14);
     --red: #FF4D6D; --red-bg: rgba(255,77,109,0.14);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    background: var(--cream); color: var(--ink);
-    min-height: 100vh; display: flex;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(45,225,252,0.10), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(255,46,154,0.08), transparent 55%),
+      var(--cream);
+    color: var(--ink);
+    min-height: 100vh; display: flex; flex-direction: column;
   }
-  .idn-sidebar { width: 240px; flex-shrink: 0; background: var(--card); border-right: 1px solid var(--line); 
-    display: flex; flex-direction: column; padding: 22px 16px; }
-  .idn-logo { display: flex; align-items: center; gap: 10px; padding: 4px 8px 20px 8px; }
-  .idn-logo-mark { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--navy), var(--navy2));
-    display: flex; align-items: center; justify-content: center; color: var(--gold-light); font-weight: 800; font-size: 13px; }
-  .idn-logo-text { font-size: 10.5px; letter-spacing: 0.14em; color: var(--ink-soft); font-weight: 700; text-transform: uppercase; }
-  .idn-nav { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
-  .idn-nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
-    font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; border: 1px solid transparent; background: none; text-align: left; }
-  .idn-nav-item:hover { background: rgba(255,255,255,0.05); }
-  .idn-nav-item.active { background: var(--gold); color: #06121A; box-shadow: 0 0 14px rgba(45,225,252,0.35); }
-  .idn-nav-item.active svg { color: #06121A; }
-  .idn-nav-item svg { color: var(--ink-soft); flex-shrink: 0; }
-  .idn-sidebar-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
-  .idn-admin-badge { display: flex; align-items: center; gap: 9px; padding: 8px; margin-bottom: 8px; }
-  .idn-admin-avatar { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--navy), var(--navy2)); color: #06121A;
-    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
-  .idn-main { flex: 1; padding: 28px 34px; overflow-x: hidden; }
+  .idn-topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
+    gap: 20px; padding: 14px 28px; background: rgba(18,21,28,0.75); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line); }
+  .idn-brand { display: flex; align-items: center; gap: 10px; }
+  .idn-brand-mark { width: 38px; height: 38px; border-radius: 14px; background: linear-gradient(135deg, var(--navy), var(--navy2));
+    display: flex; align-items: center; justify-content: center; color: #06121A; font-weight: 900; font-size: 15px;
+    box-shadow: 0 0 18px rgba(45,225,252,0.35); }
+  .idn-brand-word { font-size: 19px; font-weight: 900; letter-spacing: -0.02em; }
+  .idn-brand-word .accent { background: linear-gradient(90deg, var(--navy), var(--navy2)); -webkit-background-clip: text;
+    background-clip: text; color: transparent; }
+  .idn-brand-tag { font-size: 10px; letter-spacing: 0.16em; color: var(--ink-soft); font-weight: 700; text-transform: uppercase; margin-top: -2px; }
+  .idn-pillnav { display: flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.03); border: 1px solid var(--line);
+    border-radius: 999px; padding: 4px; flex-wrap: wrap; }
+  .idn-pillnav-item { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: none;
+    background: none; color: var(--ink-soft); font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .idn-pillnav-item:hover { color: var(--ink); }
+  .idn-pillnav-item.active { background: linear-gradient(135deg, var(--navy), var(--navy2)); color: #06121A;
+    box-shadow: 0 0 16px rgba(45,225,252,0.35); }
+  .idn-topbar-right { display: flex; align-items: center; gap: 10px; }
+  .idn-admin-avatar { width: 34px; height: 34px; border-radius: 12px; background: linear-gradient(135deg, var(--navy), var(--navy2)); color: #06121A;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .idn-logout-btn { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 12px;
+    border: 1px solid var(--line); background: rgba(255,77,109,0.08); cursor: pointer; }
+  .idn-main { flex: 1; padding: 30px 34px 48px 34px; overflow-x: hidden; max-width: 1400px; width: 100%; margin: 0 auto; box-sizing: border-box; }
   .idn-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-dark); margin-bottom: 4px; }
-  .idn-h1 { font-size: 26px; font-weight: 800; margin: 0 0 22px 0; letter-spacing: -0.01em; }
-  .idn-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px; }
-  .idn-kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .idn-h1 { font-size: 30px; font-weight: 900; margin: 0 0 22px 0; letter-spacing: -0.02em; }
+  .idn-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .idn-kpi { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 20px 22px;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.45); position: relative; overflow: hidden; }
+  .idn-kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--navy), var(--navy2)); opacity: 0.8; }
   .idn-kpi-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); 
     display: flex; align-items: center; justify-content: space-between; }
-  .idn-kpi-value { font-size: 26px; font-weight: 800; margin-top: 6px; }
+  .idn-kpi-value { font-size: 28px; font-weight: 900; margin-top: 8px; }
   .idn-kpi-value.dark { color: var(--navy); }
-  .idn-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+  .idn-card { background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 22px;
+    margin-bottom: 20px; box-shadow: 0 14px 34px rgba(0,0,0,0.45); }
   .idn-card-title { font-size: 15.5px; font-weight: 700; margin: 0 0 14px 0; }
   .idn-table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .idn-table th { text-align: left; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; 
@@ -111,21 +127,21 @@ const styles = `
   .idn-pill.amber { background: var(--amber-bg); color: var(--amber); }
   .idn-pill.red { background: var(--red-bg); color: var(--red); }
   .idn-pill.navy { background: rgba(0,229,255,0.14); color: var(--navy); }
-  .idn-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 9px; font-size: 12.5px; 
+  .idn-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px; border-radius: 999px; font-size: 12.5px; 
     font-weight: 700; border: none; cursor: pointer; }
-  .idn-btn.gold { background: var(--gold); color: #06121A; box-shadow: 0 0 10px rgba(45,225,252,0.25); }
-  .idn-btn.gold:hover { background: var(--gold-dark); }
-  .idn-btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
-  .idn-btn.ghost:hover { background: rgba(255,255,255,0.06); }
-  .idn-btn.green { background: var(--green); color: #fff; }
+  .idn-btn.gold { background: linear-gradient(135deg, var(--navy), var(--navy2)); color: #06121A; box-shadow: 0 0 12px rgba(45,225,252,0.3); }
+  .idn-btn.gold:hover { filter: brightness(1.08); }
+  .idn-btn.ghost { background: rgba(255,255,255,0.04); border: 1px solid var(--line); color: var(--ink); }
+  .idn-btn.ghost:hover { background: rgba(255,255,255,0.08); }
+  .idn-btn.green { background: var(--green); color: #06121A; }
   .idn-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .idn-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
-  .idn-tab { padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--line);
-    background: #fff; color: var(--ink-soft); cursor: pointer; }
-  .idn-tab.active { background: var(--navy); color: #06121A; border-color: var(--navy); }
-  .idn-search { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-    padding: 8px 12px; font-size: 13px; flex: 1; max-width: 320px; }
-  .idn-search input { border: none; outline: none; font-size: 13px; width: 100%; background: transparent; }
+  .idn-tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .idn-tab { padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink-soft); cursor: pointer; }
+  .idn-tab.active { background: linear-gradient(135deg, var(--navy), var(--navy2)); color: #06121A; border-color: transparent; }
+  .idn-search { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+    padding: 9px 14px; font-size: 13px; flex: 1; max-width: 320px; }
+  .idn-search input { border: none; outline: none; font-size: 13px; width: 100%; background: transparent; color: var(--ink); }
   .idn-toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
   .idn-toggle { width: 38px; height: 22px; border-radius: 999px; border: none; cursor: pointer; position: relative; transition: background 0.15s; }
   .idn-toggle.on { background: var(--green); }
@@ -136,7 +152,7 @@ const styles = `
   .idn-name-cell { font-weight: 700; }
   .idn-sub { color: var(--ink-soft); font-size: 12px; }
   .idn-empty { text-align: center; padding: 30px; color: var(--ink-soft); font-size: 13px; }
-  .idn-input { border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 13px; width: 90px; }
+  .idn-input { border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 13px; width: 90px; background: var(--card); color: var(--ink); }
   .idn-row-flex { display: flex; align-items: center; gap: 8px; }
 `;
 
@@ -530,37 +546,35 @@ export default function AdminPanel() {
     <div className="idn-root">
       <style>{styles}</style>
 
-      <aside className="idn-sidebar">
-        <div className="idn-logo">
-          <div className="idn-logo-mark">IDN</div>
-          <div className="idn-logo-text">Panel Admin</div>
+      <header className="idn-topbar">
+        <div className="idn-brand">
+          <div className="idn-brand-mark">MT</div>
+          <div>
+            <div className="idn-brand-word">MULTI<span className="accent">TASKINGS</span></div>
+            <div className="idn-brand-tag">Panel Admin</div>
+          </div>
         </div>
-        <nav className="idn-nav">
+
+        <nav className="idn-pillnav">
           {NAV.map(item => (
             <button
               key={item.id}
-              className={`idn-nav-item ${view === item.id ? "active" : ""}`}
+              className={`idn-pillnav-item ${view === item.id ? "active" : ""}`}
               onClick={() => setView(item.id)}
             >
-              <item.icon size={16} />
+              <item.icon size={14} />
               {item.label}
             </button>
           ))}
         </nav>
-        <div className="idn-sidebar-foot">
-          <div className="idn-admin-badge">
-            <div className="idn-admin-avatar">AD</div>
-            <div>
-              <div style={{ fontSize: 12.5, fontWeight: 700 }}>Admin</div>
-              <div className="idn-sub">admin@impulsodigitalnova1.com</div>
-            </div>
-          </div>
-          <button className="idn-nav-item" style={{ color: "#C4453A" }}>
-            <LogOut size={16} color="#C4453A" />
-            Cerrar sesión
+
+        <div className="idn-topbar-right">
+          <div className="idn-admin-avatar">AD</div>
+          <button className="idn-logout-btn" title="Cerrar sesión">
+            <LogOut size={15} color="#FF4D6D" />
           </button>
         </div>
-      </aside>
+      </header>
 
       <main className="idn-main">
         {view === "dashboard" && <VistaDashboard users={users} sales={sales} prospects={prospects} commissions={commissions} />}
