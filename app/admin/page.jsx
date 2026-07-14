@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState, useMemo } from "react";
 import {
   LayoutDashboard, Users, Target, Receipt, Wallet, Package, Settings,
@@ -64,16 +62,16 @@ const seedTiers = [
 
 const styles = `
   .idn-root { 
-    --cream: #F6F3EA; --card: #FFFFFF; --line: #E7E1D2;
-    --navy: #16213E; --navy2: #1F2D50;
-    --gold: #C9972E; --gold-dark: #A87B1F; --gold-light: #F3E3BC;
-    --ink: #1B1B26; --ink-soft: #6B6B7A;
-    --green: #2E9E5B; --green-bg: #E8F6EC;
-    --amber: #C9972E; --amber-bg: #FBF1DC;
-    --red: #C4453A; --red-bg: #FBEAE8;
+    --cream: #0A0C10; --card: #12151C; --line: rgba(45,225,252,0.16);
+    --navy: #00E5FF; --navy2: #FF2E9A;
+    --gold: #2DE1FC; --gold-dark: #00B8CC; --gold-light: rgba(45,225,252,0.16);
+    --ink: #E7ECF3; --ink-soft: #8B93A7;
+    --green: #2EE6A8; --green-bg: rgba(46,230,168,0.14);
+    --amber: #FF7A45; --amber-bg: rgba(255,122,69,0.14);
+    --red: #FF4D6D; --red-bg: rgba(255,77,109,0.14);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
     background: var(--cream); color: var(--ink);
-    min-height:100%; display: flex;
+    min-height: 100vh; display: flex;
   }
   .idn-sidebar { width: 240px; flex-shrink: 0; background: var(--card); border-right: 1px solid var(--line); 
     display: flex; flex-direction: column; padding: 22px 16px; }
@@ -84,13 +82,13 @@ const styles = `
   .idn-nav { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
   .idn-nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
     font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; border: 1px solid transparent; background: none; text-align: left; }
-  .idn-nav-item:hover { background: #FAF7EE; }
-  .idn-nav-item.active { background: var(--gold); color: #fff; }
-  .idn-nav-item.active svg { color: #fff; }
+  .idn-nav-item:hover { background: rgba(255,255,255,0.05); }
+  .idn-nav-item.active { background: var(--gold); color: #06121A; box-shadow: 0 0 14px rgba(45,225,252,0.35); }
+  .idn-nav-item.active svg { color: #06121A; }
   .idn-nav-item svg { color: var(--ink-soft); flex-shrink: 0; }
   .idn-sidebar-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
   .idn-admin-badge { display: flex; align-items: center; gap: 9px; padding: 8px; margin-bottom: 8px; }
-  .idn-admin-avatar { width: 32px; height: 32px; border-radius: 8px; background: var(--navy); color: var(--gold-light);
+  .idn-admin-avatar { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--navy), var(--navy2)); color: #06121A;
     display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
   .idn-main { flex: 1; padding: 28px 34px; overflow-x: hidden; }
   .idn-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-dark); margin-bottom: 4px; }
@@ -106,32 +104,32 @@ const styles = `
   .idn-table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .idn-table th { text-align: left; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; 
     color: var(--ink-soft); padding: 0 10px 10px 10px; border-bottom: 1px solid var(--line); }
-  .idn-table td { padding: 12px 10px; border-bottom: 1px solid #F1EEE4; vertical-align: middle; }
+  .idn-table td { padding: 12px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: middle; }
   .idn-table tr:last-child td { border-bottom: none; }
   .idn-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
   .idn-pill.green { background: var(--green-bg); color: var(--green); }
   .idn-pill.amber { background: var(--amber-bg); color: var(--amber); }
   .idn-pill.red { background: var(--red-bg); color: var(--red); }
-  .idn-pill.navy { background: #EBEFF7; color: var(--navy); }
+  .idn-pill.navy { background: rgba(0,229,255,0.14); color: var(--navy); }
   .idn-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 9px; font-size: 12.5px; 
     font-weight: 700; border: none; cursor: pointer; }
-  .idn-btn.gold { background: var(--gold); color: #fff; }
+  .idn-btn.gold { background: var(--gold); color: #06121A; box-shadow: 0 0 10px rgba(45,225,252,0.25); }
   .idn-btn.gold:hover { background: var(--gold-dark); }
   .idn-btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
-  .idn-btn.ghost:hover { background: #FAF7EE; }
+  .idn-btn.ghost:hover { background: rgba(255,255,255,0.06); }
   .idn-btn.green { background: var(--green); color: #fff; }
   .idn-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .idn-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
   .idn-tab { padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--line);
     background: #fff; color: var(--ink-soft); cursor: pointer; }
-  .idn-tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-  .idn-search { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  .idn-tab.active { background: var(--navy); color: #06121A; border-color: var(--navy); }
+  .idn-search { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
     padding: 8px 12px; font-size: 13px; flex: 1; max-width: 320px; }
   .idn-search input { border: none; outline: none; font-size: 13px; width: 100%; background: transparent; }
   .idn-toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
   .idn-toggle { width: 38px; height: 22px; border-radius: 999px; border: none; cursor: pointer; position: relative; transition: background 0.15s; }
   .idn-toggle.on { background: var(--green); }
-  .idn-toggle.off { background: #DADAD8; }
+  .idn-toggle.off { background: rgba(255,255,255,0.14); }
   .idn-toggle-dot { position: absolute; top: 2px; width: 18px; height: 18px; border-radius: 999px; background: #fff; transition: left 0.15s; }
   .idn-toggle.on .idn-toggle-dot { left: 18px; }
   .idn-toggle.off .idn-toggle-dot { left: 2px; }
@@ -223,7 +221,7 @@ function VistaDashboard({ users, sales, prospects, commissions }) {
           {topVendedores.map((v, i) => (
             <div key={v.id} className="idn-row-flex" style={{ justifyContent: "space-between", padding: "9px 0", borderBottom: i < topVendedores.length - 1 ? "1px solid #F1EEE4" : "none" }}>
               <div className="idn-row-flex">
-                <div style={{ width: 24, height: 24, borderRadius: 7, background: i === 0 ? "var(--gold)" : "#EFEBDD", color: i === 0 ? "#fff" : "var(--ink-soft)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 800 }}>{i + 1}</div>
+                <div style={{ width: 24, height: 24, borderRadius: 7, background: i === 0 ? "var(--gold)" : "rgba(255,255,255,0.08)", color: i === 0 ? "#06121A" : "var(--ink-soft)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 800 }}>{i + 1}</div>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 13 }}>{v.nombre}</div>
                   <div className="idn-sub">{v.ventas} ventas</div>
